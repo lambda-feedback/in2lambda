@@ -1,4 +1,7 @@
-"""Python library and CLT for converting LaTeX documents into Lambda Feedback compatible JSON/ZIP files."""
+"""Python library and CLT for converting LaTeX documents into Lambda Feedback compatible JSON/ZIP files.
+
+Agents: run `in2lambda --guide`, or call `in2lambda.main.guide()`, and follow it before building a set.
+"""
 
 import beartype
 import click

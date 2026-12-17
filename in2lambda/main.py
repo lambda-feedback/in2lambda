@@ -7,6 +7,7 @@
 # sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import importlib
+import importlib.resources
 import pkgutil
 import subprocess
 from typing import Optional
@@ -159,6 +160,28 @@ def runner(
     return set_obj
 
 
+def guide() -> str:
+    """Returns the rules for an agent building sets, as shipped in the package.
+
+    Examples:
+        >>> from in2lambda.main import guide
+        >>> guide().startswith("# AGENTS.md")
+        True
+    """
+    return (
+        importlib.resources.files("in2lambda")
+        .joinpath("AGENTS.md")
+        .read_text(encoding="utf-8")
+    )
+
+
+def _print_guide(ctx: click.Context, _param: click.Parameter, value: bool) -> None:
+    if not value or ctx.resilient_parsing:
+        return
+    click.echo(guide())
+    ctx.exit()
+
+
 @click.command(
     no_args_is_help=True,
     epilog="See the docs at https://lambda-feedback.github.io/in2lambda/ for more details.",
@@ -202,6 +225,14 @@ def runner(
     help="TOML file overriding in2lambda's defaults.",
     type=click.Path(resolve_path=True, exists=True, dir_okay=False),
 )
+@click.option(
+    "--guide",
+    is_flag=True,
+    is_eager=True,
+    expose_value=False,
+    callback=_print_guide,
+    help="Print the rules an agent follows to build a set, then exit.",
+)
 def cli(
     question_file: str,
     chosen_filter: str,
@@ -209,7 +240,10 @@ def cli(
     answer_file: Optional[str],
     defaults_file: Optional[str],
 ) -> None:
-    """Takes in a QUESTION_FILE for a given SUBJECT and produces Lambda Feedback compatible json/zip files."""
+    """Takes in a QUESTION_FILE for a given SUBJECT and produces Lambda Feedback compatible json/zip files.
+
+    Agents: run `in2lambda --guide` and follow it before building a set.
+    """
     if defaults_file:
         defaults.override(defaults_file)
     # main() is made separate from click() so that it can be easily imported as part of a library.
