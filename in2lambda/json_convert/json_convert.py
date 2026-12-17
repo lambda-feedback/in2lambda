@@ -236,10 +236,11 @@ def main(set_questions: Set, output_dir: str) -> None:
         output_dir: Where to output the final Lambda Feedback JSON/ZIP files.
     """
     _check(set_questions)
-    # check if directory exists in file
-    if os.path.isdir(output_dir):
-        try:
-            shutil.rmtree(output_dir)
-        except OSError as e:
-            print("Error: %s : %s" % (output_dir, e.strerror))
+    # Remove this problem set's folder and zip from any earlier run, so the new zip
+    # holds only this run's files.
+    problem_set_folder = os.path.join(output_dir, set_questions._name)
+    if os.path.isdir(problem_set_folder):
+        shutil.rmtree(problem_set_folder)
+    if os.path.isfile(problem_set_folder + ".zip"):
+        os.remove(problem_set_folder + ".zip")
     converter(set_questions, output_dir)
