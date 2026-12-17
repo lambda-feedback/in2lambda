@@ -8,22 +8,9 @@ import logging
 import re
 from pathlib import Path
 
-# Create a logger object with a name and a level
-logger = logging.getLogger("log")
-logger.setLevel(logging.INFO)
-
-# Create a file handler to write the messages to a file
-file_handler = logging.FileHandler("log", mode="w")  # Clears log with every run
-file_handler.setLevel(logging.INFO)
-
-# Create a formatter to format the messages
-formatter = logging.Formatter("%(message)s")
-
-# Add the formatter to the file handler
-file_handler.setFormatter(formatter)
-
-# Add the file handler to the logger
-logger.addHandler(file_handler)
+# Every deletion and replacement changes the content, so each is logged.
+# runner() writes the log to the output folder.
+logger = logging.getLogger(__name__)
 
 
 def latex_to_katex(latex_string: str) -> str:
@@ -102,8 +89,6 @@ def replace_functions(latex_string: str) -> str:
                 key = key + "(?![a-zA-Z])"
 
             replacement_dict[key] = value
-
-    logger.info("")
 
     # replace the incompatible functions with their KaTeX equivalents using re.sub
     for old, new in replacement_dict.items():
