@@ -55,3 +55,20 @@ def test_runner_writes_importable_json(
         assert question_json["title"]
         assert "masterContent" in question_json
         assert "parts" in question_json
+
+
+def test_runner_writes_log_to_output_dir(
+    filters_dir: str, tmp_path, monkeypatch
+) -> None:
+    """The log of LaTeX changes goes beside the zip, not into the working folder."""
+    monkeypatch.chdir(tmp_path)
+    out_dir = tmp_path / "out"
+
+    runner(
+        os.path.join(filters_dir, "PartsSepSol", "example.tex"),
+        "PartsSepSol",
+        str(out_dir),
+    )
+
+    assert (out_dir / "in2lambda.log").exists()
+    assert not (tmp_path / "log").exists()

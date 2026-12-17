@@ -8,6 +8,9 @@
 
 import importlib
 import importlib.resources
+import io
+import logging
+import os
 import pkgutil
 import subprocess
 from typing import Optional
@@ -109,6 +112,13 @@ def runner(
     # The list of questions for Lambda Feedback as a Python API.
     set_obj = Set()
 
+    # Record every change katex_convert makes to the LaTeX, for the author to check.
+    # Each run replaces the previous run's handler, so lines never pile up.
+    log = io.StringIO()
+    katex_logger = logging.getLogger("in2lambda.katex_convert")
+    katex_logger.setLevel(logging.INFO)
+    katex_logger.handlers = [logging.StreamHandler(log)]
+
     # Dynamically import the correct pandoc filter depending on the subject.
     filter_module = importlib.import_module(f"in2lambda.filters.{chosen_filter}.filter")
 
@@ -156,6 +166,11 @@ def runner(
     # Read the Python API format and convert to JSON.
     if output_dir is not None:
         set_obj.to_json(output_dir)
+        # Beside the zip, not inside it, and rewritten on each run.
+        with open(
+            os.path.join(output_dir, "in2lambda.log"), "w", encoding="utf-8"
+        ) as file:
+            file.write(log.getvalue())
 
     return set_obj
 
