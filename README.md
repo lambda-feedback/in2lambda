@@ -13,10 +13,10 @@ $ pip install in2lambda
 
 ## Building sets with an AI agent
 
-An agent can build problem sets from source documents with in2lambda. [AGENTS.md](AGENTS.md) holds the rules it follows. An example prompt:
+An agent can build problem sets from source documents with in2lambda. The rules it follows ship with the package: `in2lambda --guide` prints them. An example prompt:
 
 ```
-Build Lambda Feedback problem sets with in2lambda (https://github.com/lambda-feedback/in2lambda), main branch. Follow its AGENTS.md.
+Build Lambda Feedback problem sets with in2lambda (pip install in2lambda). Run `in2lambda --guide` first and follow it.
 
 Inputs: [N] PDFs, one per set, and one PDF of all questions with solutions.
 
