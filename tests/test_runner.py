@@ -72,3 +72,9 @@ def test_runner_writes_log_to_output_dir(
 
     assert (out_dir / "in2lambda.log").exists()
     assert not (tmp_path / "log").exists()
+
+
+def test_to_json_refuses_empty_set(tmp_path) -> None:
+    """A set with no questions is an error, not an empty zip."""
+    with pytest.raises(ValueError, match="no questions"):
+        Set().to_json(str(tmp_path))

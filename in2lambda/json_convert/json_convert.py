@@ -125,6 +125,8 @@ def _part_to_json(part: Part, order: int) -> dict[str, Any]:
 
 def _check(set_questions: Set) -> None:
     """Raises ValueError for a set Lambda Feedback could not mark."""
+    if not set_questions.questions:
+        raise ValueError("The set has no questions, so there is nothing to import.")
     for i, question in enumerate(set_questions.questions):
         for j, part in enumerate(question.parts):
             for area in part.response_areas:
