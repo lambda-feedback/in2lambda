@@ -8,11 +8,13 @@ files written to disk.
 
 import json
 import os
+import shutil
 
 import pytest
+from click.testing import CliRunner
 
 from in2lambda.api.set import Set
-from in2lambda.main import runner
+from in2lambda.main import cli, runner
 
 BUILTIN_FILTERS = ["PartsSepSol", "PartsOneSol", "PartPartSolSol", "PartSolPartSol"]
 
@@ -88,6 +90,21 @@ def test_runner_writes_log_to_output_dir(
 
     assert (out_dir / "in2lambda.log").exists()
     assert not (tmp_path / "log").exists()
+
+
+def test_custom_filter_file(filters_dir: str, tmp_path) -> None:
+    """A filter file outside the package gives the same set as the built-in one."""
+    example = os.path.join(filters_dir, "PartsSepSol", "example.tex")
+    my_filter = tmp_path / "my_filter.py"
+    shutil.copy(os.path.join(filters_dir, "PartsSepSol", "filter.py"), my_filter)
+
+    custom, builtin = runner(example, str(my_filter)), runner(example, "PartsSepSol")
+    assert custom.questions == builtin.questions
+
+    out_dir = tmp_path / "out"
+    result = CliRunner().invoke(cli, [example, str(my_filter), "-o", str(out_dir)])
+    assert result.exit_code == 0, result.output
+    assert (out_dir / "set.zip").is_file()
 
 
 def test_to_json_refuses_empty_set(tmp_path) -> None:
