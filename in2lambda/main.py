@@ -262,7 +262,20 @@ def cli(
     if defaults_file:
         defaults.override(defaults_file)
     # main() is made separate from click() so that it can be easily imported as part of a library.
-    runner(question_file, chosen_filter, output_dir, answer_file)
+    try:
+        set_obj = runner(question_file, chosen_filter, output_dir, answer_file)
+    except ValueError as error:
+        raise click.ClickException(str(error))
+
+    parts = sum(len(question.parts) for question in set_obj.questions)
+    log_path = os.path.join(output_dir, "in2lambda.log")
+    with open(log_path, encoding="utf-8") as file:
+        changes = len(file.read().splitlines())
+    click.echo(
+        f"Wrote {os.path.join(output_dir, set_obj._name)}.zip "
+        f"(questions: {len(set_obj.questions)}, parts: {parts}). "
+        f"LaTeX changes: {changes}, listed in {log_path}."
+    )
 
 
 if __name__ == "__main__":

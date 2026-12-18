@@ -95,7 +95,8 @@ def replace_functions(latex_string: str) -> str:
         while re.search(old, latex_string):
             match = re.search(old, latex_string)
             if match:
-                logger.info(f"Replaced {old} with {new}")
+                found = match.group(0)
+                logger.info(f"Replaced {found} with {re.sub(old, new, found)}")
                 latex_string = re.sub(old, new, latex_string)
     return latex_string
 
