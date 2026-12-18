@@ -44,6 +44,8 @@ Initiative is also required to interpret incoming materials, for example combini
 
 in2lambda was created before agents came of age. The method of converting material was to define a Pandoc filter, and programmatically convert the incoming format into the required format. This remains the most robust method so is 'prefered' if the source is consistent enough for a filter to be feasible. Agents are recommended to try and write a filter.
 
+To run your own filter, give its path in place of a built-in name: `in2lambda questions.tex my_filter.py`, or `runner("questions.tex", "my_filter.py", "out")` from `in2lambda.main`. The file must define `pandoc_filter`, as the built-in filters do. Start from a copy of the closest one in `in2lambda/filters/`, such as `PartsSepSol/filter.py`.
+
 In cases where input material is highly unstructured, it may be better to directly insert content into the API.
 
 Using both methods and cross-checking would be belt-and-braces, so most reliable (but most work).

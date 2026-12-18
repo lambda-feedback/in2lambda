@@ -8,12 +8,14 @@
 
 import importlib
 import importlib.resources
+import importlib.util
 import io
 import logging
 import os
 import pkgutil
 import subprocess
-from typing import Optional
+from types import ModuleType
+from typing import Any, Optional
 
 import panflute as pf
 import rich_click as click
@@ -81,6 +83,30 @@ def file_type(file: str) -> str:
     raise RuntimeError(f"Unsupported file extension: .{extension}")
 
 
+def load_filter(chosen_filter: str) -> ModuleType:
+    """Loads a built-in filter by name, or a filter file by its path.
+
+    Args:
+        chosen_filter: The name of a built-in filter, or a path ending in `.py`.
+
+    Returns:
+        The module that defines `pandoc_filter`.
+
+    Examples:
+        >>> from in2lambda.main import load_filter
+        >>> load_filter("PartsSepSol").__name__
+        'in2lambda.filters.PartsSepSol.filter'
+    """
+    if not chosen_filter.endswith(".py"):
+        return importlib.import_module(f"in2lambda.filters.{chosen_filter}.filter")
+
+    spec = importlib.util.spec_from_file_location("custom_filter", chosen_filter)
+    assert spec and spec.loader  # Always set for a .py path
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def runner(
     question_file: str,
     chosen_filter: str,
@@ -91,7 +117,7 @@ def runner(
 
     Args:
         question_file: The absolute path to a TeX question file.
-        chosen_filter: The filter chosen to parse the TeX file.
+        chosen_filter: The built-in filter chosen to parse the TeX file, or the path to your own `.py` filter.
         output_dir: An optional argument for where to output the Lambda Feedback compatible json/zip files.
         answer_file: The absolute path to a TeX answer file.
 
@@ -119,8 +145,7 @@ def runner(
     katex_logger.setLevel(logging.INFO)
     katex_logger.handlers = [logging.StreamHandler(log)]
 
-    # Dynamically import the correct pandoc filter depending on the subject.
-    filter_module = importlib.import_module(f"in2lambda.filters.{chosen_filter}.filter")
+    filter_module = load_filter(chosen_filter)
 
     if file_type(question_file) == "docx":
         # Convert .docx to md using Pandoc and proceed
@@ -197,6 +222,26 @@ def _print_guide(ctx: click.Context, _param: click.Parameter, value: bool) -> No
     ctx.exit()
 
 
+BUILTIN_FILTERS = [
+    i.name
+    for i in pkgutil.iter_modules(in2lambda.filters.__path__)
+    if i.name != "markdown"
+]
+
+
+class FilterType(click.Choice):
+    """A built-in filter's name, or the path to a `.py` filter file."""
+
+    def convert(
+        self, value: Any, param: Optional[click.Parameter], ctx: Optional[click.Context]
+    ) -> Any:
+        """Checks that a `.py` file exists, and any other value against the names."""
+        if value.endswith(".py"):
+            path = click.Path(exists=True, dir_okay=False, resolve_path=True)
+            return path.convert(value, param, ctx)
+        return super().convert(value, param, ctx)
+
+
 @click.command(
     no_args_is_help=True,
     epilog="See the docs at https://lambda-feedback.github.io/in2lambda/ for more details.",
@@ -204,17 +249,10 @@ def _print_guide(ctx: click.Context, _param: click.Parameter, value: bool) -> No
 @click.argument(  # Use resolve_path to get absolute path
     "question_file", type=click.Path(exists=True, readable=True, resolve_path=True)
 )
-# Python files in the subjects directory
 @click.argument(
     "chosen_filter",
-    type=click.Choice(
-        [
-            i.name
-            for i in pkgutil.iter_modules(in2lambda.filters.__path__)
-            if i.name != "markdown"
-        ],
-        case_sensitive=False,
-    ),
+    type=FilterType(BUILTIN_FILTERS, case_sensitive=False),
+    metavar=f"{{{'|'.join(BUILTIN_FILTERS)}|YOUR_FILTER.py}}",
 )
 @click.option(
     "--out",
