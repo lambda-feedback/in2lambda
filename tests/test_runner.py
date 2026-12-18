@@ -71,3 +71,20 @@ def test_runner_keeps_other_files_in_output_dir(filters_dir: str, tmp_path) -> N
 
     assert (tmp_path / "keep.txt").read_text() == "mine"
     assert not (tmp_path / "set" / "stale.json").exists()
+
+
+def test_runner_writes_log_to_output_dir(
+    filters_dir: str, tmp_path, monkeypatch
+) -> None:
+    """The log of LaTeX changes goes beside the zip, not into the working folder."""
+    monkeypatch.chdir(tmp_path)
+    out_dir = tmp_path / "out"
+
+    runner(
+        os.path.join(filters_dir, "PartsSepSol", "example.tex"),
+        "PartsSepSol",
+        str(out_dir),
+    )
+
+    assert (out_dir / "in2lambda.log").exists()
+    assert not (tmp_path / "log").exists()
