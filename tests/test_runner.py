@@ -59,6 +59,22 @@ def test_runner_writes_importable_json(
         assert "parts" in question_json
 
 
+def test_runner_keeps_other_files_in_output_dir(filters_dir: str, tmp_path) -> None:
+    """Writing a set replaces only its own files, not the rest of the output folder."""
+    (tmp_path / "keep.txt").write_text("mine")
+    (tmp_path / "set").mkdir()
+    (tmp_path / "set" / "stale.json").write_text("{}")
+
+    runner(
+        os.path.join(filters_dir, "PartsSepSol", "example.tex"),
+        "PartsSepSol",
+        str(tmp_path),
+    )
+
+    assert (tmp_path / "keep.txt").read_text() == "mine"
+    assert not (tmp_path / "set" / "stale.json").exists()
+
+
 def test_runner_writes_log_to_output_dir(
     filters_dir: str, tmp_path, monkeypatch
 ) -> None:
@@ -89,3 +105,9 @@ def test_custom_filter_file(filters_dir: str, tmp_path) -> None:
     result = CliRunner().invoke(cli, [example, str(my_filter), "-o", str(out_dir)])
     assert result.exit_code == 0, result.output
     assert (out_dir / "set.zip").is_file()
+
+
+def test_to_json_refuses_empty_set(tmp_path) -> None:
+    """A set with no questions is an error, not an empty zip."""
+    with pytest.raises(ValueError, match="no questions"):
+        Set().to_json(str(tmp_path))

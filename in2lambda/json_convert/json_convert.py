@@ -125,6 +125,8 @@ def _part_to_json(part: Part, order: int) -> dict[str, Any]:
 
 def _check(set_questions: Set) -> None:
     """Raises ValueError for a set Lambda Feedback could not mark."""
+    if not set_questions.questions:
+        raise ValueError("The set has no questions, so there is nothing to import.")
     for i, question in enumerate(set_questions.questions):
         for j, part in enumerate(question.parts):
             for area in part.response_areas:
@@ -236,10 +238,11 @@ def main(set_questions: Set, output_dir: str) -> None:
         output_dir: Where to output the final Lambda Feedback JSON/ZIP files.
     """
     _check(set_questions)
-    # check if directory exists in file
-    if os.path.isdir(output_dir):
-        try:
-            shutil.rmtree(output_dir)
-        except OSError as e:
-            print("Error: %s : %s" % (output_dir, e.strerror))
+    # Remove this problem set's folder and zip from any earlier run, so the new zip
+    # holds only this run's files.
+    problem_set_folder = os.path.join(output_dir, set_questions._name)
+    if os.path.isdir(problem_set_folder):
+        shutil.rmtree(problem_set_folder)
+    if os.path.isfile(problem_set_folder + ".zip"):
+        os.remove(problem_set_folder + ".zip")
     converter(set_questions, output_dir)

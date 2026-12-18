@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 def latex_to_katex(latex_string: str) -> str:
-    """Replace incompatible LaTeX functions with KaTeX compatible equivalents.
+    r"""Replace incompatible LaTeX functions with KaTeX compatible equivalents.
 
     Args:
         latex_string: A LaTeX string to be converted into valid KaTeX.
@@ -23,7 +23,11 @@ def latex_to_katex(latex_string: str) -> str:
         Hopefully, a valid KaTeX expression that's similar to the LaTeX expression.
 
     Examples:
-        >>>
+        >>> from in2lambda.katex_convert.katex_convert import latex_to_katex
+        >>> print(latex_to_katex(r"\begin{align}x\end{align}"))
+        \begin{align}x\end{align}
+        >>> print(latex_to_katex(r"\begin{eqnarray*}x\end{eqnarray*}"))
+        \begin{align*}x\end{align*}
     """
     katex_string = replace_functions(delete_functions(latex_string))
     return katex_string
@@ -95,7 +99,8 @@ def replace_functions(latex_string: str) -> str:
         while re.search(old, latex_string):
             match = re.search(old, latex_string)
             if match:
-                logger.info(f"Replaced {old} with {new}")
+                found = match.group(0)
+                logger.info(f"Replaced {found} with {re.sub(old, new, found)}")
                 latex_string = re.sub(old, new, latex_string)
     return latex_string
 

@@ -1,11 +1,11 @@
 \\begin{eqnarray}: \\begin{align}
 \\end{eqnarray}: \\end{align}
-\\begin{eqnarray\\*}: \\begin{align*}
-\\end{eqnarray\\*}: \\end{align*}
+\\begin{eqnarray\*}: \\begin{align*}
+\\end{eqnarray\*}: \\end{align*}
 \\begin{eqalign}: \\begin{align}
 \\end{eqalign}: \\end{align}
-\\begin{align\\*}: \\begin{align*}
-\\end{eqalign\\*}: \\end{align*}
+\\begin{eqalign\*}: \\begin{align*}
+\\end{eqalign\*}: \\end{align*}
 \\ang: \\angle
 \\Arrowvert: \\Vert
 \\arrowvert: \\vert
